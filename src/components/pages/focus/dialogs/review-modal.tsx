@@ -105,16 +105,16 @@ export default function ReviewModal() {
 
   return (
     <Dialog open={open} onOpenChange={(val) => !val && setOpen(false)}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="flex items-center gap-2">
-              <Flame className="text-orange-500" />
-              End of Day Review
+      <DialogContent className="w-[95vw] sm:max-w-[520px] max-h-[90vh] p-4 sm:p-6 flex flex-col overflow-hidden">
+        <DialogHeader className="flex flex-col gap-2 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-border/30 sm:border-0 sm:pb-0">
+            <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-bold">
+              <Flame className="text-orange-500 shrink-0" size={20} />
+              <span>End of Day Review</span>
             </DialogTitle>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Auto-popup at:</span>
-              <div className={cn("scale-75 origin-right pointer-events-auto", isUpdatingTime && "opacity-50 pointer-events-none")}>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground self-start sm:self-auto">
+              <span className="shrink-0">Auto-popup at:</span>
+              <div className={cn("scale-90 sm:scale-75 origin-left sm:origin-right pointer-events-auto", isUpdatingTime && "opacity-50 pointer-events-none")}>
                 <TimePicker 
                   value={reviewTime}
                   disabled={isUpdatingTime}
@@ -128,65 +128,65 @@ export default function ReviewModal() {
               </div>
             </div>
           </div>
-          <DialogDescription>
+          <DialogDescription className="text-xs sm:text-sm">
             Let&apos;s review your focus blocks from yesterday. How did you do? Be honest!
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 max-h-[60vh] overflow-y-auto py-2 pr-2 hide-scrollbar-on-main">
+        <div className="space-y-3 sm:space-y-4 flex-1 overflow-y-auto py-2 pr-1 sm:pr-2 hide-scrollbar-on-main min-h-0">
           {pendingBlocks.map((block) => (
-            <div key={block.id} className="rounded-xl border border-border/50 bg-secondary/20 p-4">
-              <div className="flex justify-between items-start mb-3">
-                <div>
-                  <h4 className="font-semibold text-foreground">{block.title}</h4>
+            <div key={block.id} className="rounded-xl border border-border/50 bg-secondary/20 p-3 sm:p-4">
+              <div className="flex justify-between items-start mb-2.5 sm:mb-3 gap-2">
+                <div className="min-w-0 flex-1">
+                  <h4 className="font-semibold text-foreground text-sm sm:text-base truncate">{block.title}</h4>
                   <p className="text-xs text-muted-foreground">{block.startTime} - {block.endTime}</p>
                 </div>
-                <div className="text-[10px] font-bold px-2 py-1 rounded bg-background uppercase tracking-wide">
+                <div className="text-[10px] font-bold px-2 py-0.5 sm:py-1 rounded bg-background uppercase tracking-wide shrink-0">
                   {block.energyLevel}
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                 <Button
                   variant={ratings[block.id]?.status === "CRUSHED_IT" ? "default" : "outline"}
                   size="sm"
-                  className={cn("h-16 flex flex-col gap-1", ratings[block.id]?.status === "CRUSHED_IT" && "bg-emerald-600 hover:bg-emerald-700")}
+                  className={cn("h-14 sm:h-16 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 sm:gap-1", ratings[block.id]?.status === "CRUSHED_IT" && "bg-emerald-600 hover:bg-emerald-700")}
                   onClick={() => handleRate(block.id, "CRUSHED_IT", block.energyLevel)}
                 >
-                  <Zap size={16} />
-                  <span className="text-xs">Crushed It</span>
+                  <Zap size={15} className="shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-semibold truncate max-w-full">Crushed It</span>
                 </Button>
                 <Button
                   variant={ratings[block.id]?.status === "SURVIVED" ? "default" : "outline"}
                   size="sm"
-                  className={cn("h-16 flex flex-col gap-1", ratings[block.id]?.status === "SURVIVED" && "bg-blue-600 hover:bg-blue-700")}
+                  className={cn("h-14 sm:h-16 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 sm:gap-1", ratings[block.id]?.status === "SURVIVED" && "bg-blue-600 hover:bg-blue-700")}
                   onClick={() => handleRate(block.id, "SURVIVED", block.energyLevel)}
                 >
-                  <ShieldCheck size={16} />
-                  <span className="text-xs">Survived</span>
+                  <ShieldCheck size={15} className="shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-semibold truncate max-w-full">Survived</span>
                 </Button>
                 <Button
                   variant={ratings[block.id]?.status === "TANGENT" ? "default" : "outline"}
                   size="sm"
-                  className={cn("h-16 flex flex-col gap-1", ratings[block.id]?.status === "TANGENT" && "bg-destructive hover:bg-destructive")}
+                  className={cn("h-14 sm:h-16 px-1 sm:px-2 flex flex-col items-center justify-center gap-0.5 sm:gap-1", ratings[block.id]?.status === "TANGENT" && "bg-destructive hover:bg-destructive")}
                   onClick={() => handleRate(block.id, "TANGENT", block.energyLevel)}
                 >
-                  <XCircle size={16} />
-                  <span className="text-xs">Tangent</span>
+                  <XCircle size={15} className="shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-semibold truncate max-w-full">Tangent</span>
                 </Button>
               </div>
             </div>
           ))}
         </div>
 
-        <DialogFooter className="flex flex-col sm:flex-row gap-3 items-center justify-between mt-4">
-          <div className="text-sm font-semibold text-muted-foreground w-full sm:w-auto text-left">
+        <DialogFooter className="flex flex-col sm:flex-row gap-3 items-center justify-between pt-3 border-t border-border/40 mt-2 shrink-0">
+          <div className="text-xs sm:text-sm font-semibold text-muted-foreground w-full sm:w-auto text-left">
             Total Flow Points: <span className="text-primary font-bold">{totalPoints} FP</span>
           </div>
           <Button 
             onClick={submitReviews} 
             disabled={!allRated || isSubmitting}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto font-semibold"
           >
             {isSubmitting ? "Saving..." : "Save Review"}
           </Button>
