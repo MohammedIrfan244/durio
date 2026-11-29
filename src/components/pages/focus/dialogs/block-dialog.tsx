@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +25,7 @@ interface BlockDialogProps {
 }
 
 export default function BlockDialog({ open, onOpenChange, initialData, availableNotes }: BlockDialogProps) {
+  const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
   
   const [title, setTitle] = useState('');
@@ -102,6 +104,7 @@ export default function BlockDialog({ open, onOpenChange, initialData, available
 
       if (res.success) {
         toast.success(`Block ${initialData?.id ? 'updated' : 'created'} successfully!`);
+        router.refresh();
         onOpenChange(false);
       } else {
         toast.error(res.error?.message || "Failed to save block");
@@ -121,6 +124,7 @@ export default function BlockDialog({ open, onOpenChange, initialData, available
       const res = await deleteFocusBlock({ id: initialData.id });
       if (res.success) {
          toast.success("Block deleted");
+         router.refresh();
          onOpenChange(false);
       } else {
          toast.error(res.error?.message || "Failed to delete");

@@ -15,6 +15,7 @@ import { withClientAction } from "@/lib/utils/with-client-action";
 import { TimePicker } from "@/components/ui/time-picker";
 import { Zap, ShieldCheck, Flame, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { syncRoutineLocalNotifications } from "@/lib/client/local-notifications-service";
 import type { FocusReviewStatus } from "@/types/focus";
 import type { RoutineBlock } from "@prisma/client";
 
@@ -122,6 +123,7 @@ export default function ReviewModal() {
                     setReviewTime(newTime);
                     setIsUpdatingTime(true);
                     await withClientAction(() => updateReviewTimeConfig(newTime));
+                    syncRoutineLocalNotifications([], newTime);
                     setIsUpdatingTime(false);
                   }}
                 />

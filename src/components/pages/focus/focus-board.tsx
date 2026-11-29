@@ -8,6 +8,7 @@ import TimelineGrid from './timeline-grid';
 import BlockDialog from './dialogs/block-dialog';
 import { SectionHeaderWrapper } from '@/components/layout/section-header-wrapper';
 import { DAYS, getInsightForDay } from '@/lib/focus-constants';
+import { syncRoutineLocalNotifications } from '@/lib/client/local-notifications-service';
 import type { FocusNotePickerOption } from '@/types/focus';
 import type { RoutineBlock } from '@prisma/client';
 
@@ -33,6 +34,10 @@ export default function FocusBoard({ initialBlocks, availableNotes }: { initialB
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setInsightMessage(getInsightForDay(activeBlocks.length, highEnergyCount, recoveryCount));
   }, [activeBlocks.length, highEnergyCount, recoveryCount]);
+
+  useEffect(() => {
+    syncRoutineLocalNotifications(initialBlocks);
+  }, [initialBlocks]);
 
   const handleEdit = (block: RoutineBlock) => {
     setEditingBlock(block);
