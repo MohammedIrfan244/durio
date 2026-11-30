@@ -23,6 +23,7 @@ export default function Settings() {
   const [isSaving, setIsSaving] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [appAlert, setAppAlert] = useState<AppAlert | null>(null);
+  const [installedVersion, setInstalledVersion] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadAlert() {
@@ -32,6 +33,24 @@ export default function Settings() {
       }
     }
     loadAlert();
+
+    async function checkNative() {
+      if (typeof window !== "undefined") {
+        try {
+          const { Capacitor } = await import("@capacitor/core");
+          if (Capacitor.isNativePlatform()) {
+            const { App } = await import("@capacitor/app");
+            const info = await App.getInfo();
+            if (info?.version) {
+              setInstalledVersion(info.version);
+            }
+          }
+        } catch {
+          // Native check unavailable on web
+        }
+      }
+    }
+    checkNative();
   }, []);
 
   if (isLoading) {
@@ -192,20 +211,25 @@ export default function Settings() {
               <div className="flex items-center gap-2">
                 <span className="text-base font-semibold">Durio Mobile</span>
                 <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-mono font-medium">
-                  v{appAlert?.version || "1.1"}
+                  v{appAlert?.version || "1.2"}
                 </span>
+                {installedVersion && (
+                  <span className="text-[11px] text-muted-foreground font-mono">
+                    (Installed: v{installedVersion})
+                  </span>
+                )}
               </div>
               <p className="text-xs text-muted-foreground">
-                {appAlert?.title || "Latest stable release ready for download"}
+                {appAlert?.title || "Focus Mode Overhaul & Native Scheduled Alarms"}
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={triggerAppAlertModal}
-                className="gap-1.5 text-xs"
+                className="gap-1.5 text-xs flex-1 sm:flex-initial"
               >
                 <ExternalLink size={14} />
                 View Announcement
@@ -213,7 +237,7 @@ export default function Settings() {
               <Button
                 size="sm"
                 onClick={handleDownloadApk}
-                className="gap-1.5 text-xs font-semibold"
+                className="gap-1.5 text-xs font-semibold flex-1 sm:flex-initial"
               >
                 <Download size={14} />
                 Download APK
@@ -237,7 +261,11 @@ export default function Settings() {
                 <>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 size={14} className="text-primary mt-0.5 shrink-0" />
-                    <span>3-day cycle warning reminders for menstruation tracker</span>
+                    <span>Responsive Focus Mode timeline and scoring modal for all screens</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 size={14} className="text-primary mt-0.5 shrink-0" />
+                    <span>Offline hardware exact alarms and push reminders for focus routines</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 size={14} className="text-primary mt-0.5 shrink-0" />

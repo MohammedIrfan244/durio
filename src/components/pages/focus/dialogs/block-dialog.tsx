@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +25,7 @@ interface BlockDialogProps {
 }
 
 export default function BlockDialog({ open, onOpenChange, initialData, availableNotes }: BlockDialogProps) {
+  const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
   
   const [title, setTitle] = useState('');
@@ -102,6 +104,7 @@ export default function BlockDialog({ open, onOpenChange, initialData, available
 
       if (res.success) {
         toast.success(`Block ${initialData?.id ? 'updated' : 'created'} successfully!`);
+        router.refresh();
         onOpenChange(false);
       } else {
         toast.error(res.error?.message || "Failed to save block");
@@ -121,6 +124,7 @@ export default function BlockDialog({ open, onOpenChange, initialData, available
       const res = await deleteFocusBlock({ id: initialData.id });
       if (res.success) {
          toast.success("Block deleted");
+         router.refresh();
          onOpenChange(false);
       } else {
          toast.error(res.error?.message || "Failed to delete");
@@ -131,31 +135,31 @@ export default function BlockDialog({ open, onOpenChange, initialData, available
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto hide-scrollbar-on-main">
+      <DialogContent className="w-[95vw] sm:max-w-xl max-h-[90vh] p-4 sm:p-6 overflow-y-auto hide-scrollbar-on-main">
         <DialogHeader>
-          <DialogTitle>{initialData ? 'Edit Focus Block' : 'Design New Flow Block'}</DialogTitle>
+          <DialogTitle className="text-base sm:text-lg">{initialData ? 'Edit Focus Block' : 'Design New Flow Block'}</DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-6 py-4">
+        <div className="space-y-4 sm:space-y-6 py-2 sm:py-4">
           <div className="space-y-1">
-            <Label>Block Title *</Label>
+            <Label className="text-xs sm:text-sm">Block Title *</Label>
             <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Deep Work Session" />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-1 relative">
-              <Label>Start Time *</Label>
+              <Label className="text-xs sm:text-sm">Start Time *</Label>
               <TimePicker value={startTime} onChange={setStartTime} />
             </div>
             <div className="space-y-1 relative">
-              <Label>End Time *</Label>
+              <Label className="text-xs sm:text-sm">End Time *</Label>
               <TimePicker value={endTime} onChange={setEndTime} />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Active Days *</Label>
-            <div className="flex gap-2">
+            <Label className="text-xs sm:text-sm">Active Days *</Label>
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {DAYS.map(day => {
                 const selected = daysOfWeek.includes(day.value);
                 const isSunday = day.value === 0;
@@ -163,7 +167,8 @@ export default function BlockDialog({ open, onOpenChange, initialData, available
                   <button
                     key={day.value}
                     onClick={() => toggleDay(day.value)}
-                    className={`h-10 w-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all ${
+                    type="button"
+                    className={`h-8 w-8 sm:h-10 sm:w-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold transition-all ${
                       selected 
                         ? (isSunday ? 'bg-destructive text-destructive-foreground shadow-md scale-105' : 'bg-primary text-primary-foreground shadow-md scale-105') 
                         : (isSunday ? 'bg-secondary text-destructive hover:bg-destructive/10' : 'bg-secondary text-muted-foreground hover:bg-secondary/80')

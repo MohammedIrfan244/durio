@@ -5,6 +5,7 @@ import { getUserId } from "@/lib/server/get-user";
 import { withErrorWrapper } from "@/lib/server/error-wrapper";
 import type { RoutineBlock } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { checkAndNotifyFocusRoutines } from "@/server/actions/notification-actions";
 import type {
   DeleteFocusBlockInput,
   FocusBlockInput,
@@ -153,6 +154,9 @@ export const getTodaysFocusBlocks = withErrorWrapper<FocusBlockWithNoteTitle[], 
 export const getPendingReviews = withErrorWrapper<RoutineBlock[], []>(async () => {
     const userId = await getUserId();
     if (!userId) return [];
+
+    // Trigger routine block notification check in background
+    checkAndNotifyFocusRoutines(userId).catch(err => console.error("Error in focus check:", err));
 
     const now = new Date();
     const yesterday = new Date(now);

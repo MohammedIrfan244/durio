@@ -8,6 +8,7 @@ import TimelineGrid from './timeline-grid';
 import BlockDialog from './dialogs/block-dialog';
 import { SectionHeaderWrapper } from '@/components/layout/section-header-wrapper';
 import { DAYS, getInsightForDay } from '@/lib/focus-constants';
+import { syncRoutineLocalNotifications } from '@/lib/client/local-notifications-service';
 import type { FocusNotePickerOption } from '@/types/focus';
 import type { RoutineBlock } from '@prisma/client';
 
@@ -34,6 +35,10 @@ export default function FocusBoard({ initialBlocks, availableNotes }: { initialB
     setInsightMessage(getInsightForDay(activeBlocks.length, highEnergyCount, recoveryCount));
   }, [activeBlocks.length, highEnergyCount, recoveryCount]);
 
+  useEffect(() => {
+    syncRoutineLocalNotifications(initialBlocks);
+  }, [initialBlocks]);
+
   const handleEdit = (block: RoutineBlock) => {
     setEditingBlock(block);
     setIsDialogOpen(true);
@@ -47,21 +52,32 @@ export default function FocusBoard({ initialBlocks, availableNotes }: { initialB
   return (
     <div className="section-wrapper overflow-y-auto hide-scrollbar-on-main">
       <SectionHeaderWrapper>
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 w-full">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 w-full">
           
-          <div className="flex flex-col items-center md:items-start text-center md:text-left space-y-1">
-             <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-               <Target className="text-primary" size={24} />
-               Focus Routine
-             </h2>
-             <p className="text-sm text-muted-foreground">
-               Design your gamified 24-hour flow
-             </p>
+          <div className="flex items-center justify-between w-full lg:w-auto">
+             <div className="flex flex-col space-y-0.5">
+               <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                 <Target className="text-primary shrink-0" size={22} />
+                 <span>Focus Routine</span>
+               </h2>
+               <p className="text-xs sm:text-sm text-muted-foreground">
+                 Design your gamified 24-hour flow
+               </p>
+             </div>
+
+             <div className="flex items-center gap-2 lg:hidden">
+               <Button variant="outline" onClick={() => window.dispatchEvent(new Event('open-review-modal'))} size="sm" className="rounded-full shadow-sm text-xs h-8 px-2.5 border-orange-500/50 text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:hover:bg-orange-950/30">
+                 <Flame size={14} className="mr-1" /> Score
+               </Button>
+               <Button onClick={handleCreate} size="sm" className="rounded-full shadow-md text-xs h-8 px-2.5">
+                 <Plus size={14} className="mr-1" /> Block
+               </Button>
+             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center justify-between lg:justify-end gap-3 w-full lg:w-auto">
             {/* Day Selector */}
-            <div className="flex gap-2 p-1 bg-secondary/50 rounded-full border border-border/40 backdrop-blur-md shadow-inner">
+            <div className="flex items-center justify-between w-full max-w-sm mx-auto sm:mx-0 p-1 bg-secondary/50 rounded-full border border-border/40 backdrop-blur-md shadow-inner gap-1">
               {DAYS.map((day) => {
                 const isSelected = selectedDay === day.value;
                 const isSunday = day.value === 0;
@@ -69,7 +85,7 @@ export default function FocusBoard({ initialBlocks, availableNotes }: { initialB
                   <button
                     key={day.value}
                     onClick={() => setSelectedDay(day.value)}
-                    className={`relative h-9 w-9 rounded-full flex items-center justify-center text-xs font-semibold transition-colors ${
+                    className={`relative h-8 w-8 sm:h-9 sm:w-9 rounded-full flex items-center justify-center text-xs font-semibold transition-colors shrink-0 ${
                       isSelected 
                         ? (isSunday ? 'text-destructive-foreground' : 'text-primary-foreground') 
                         : (isSunday ? 'text-destructive hover:bg-destructive/10' : 'text-muted-foreground hover:text-foreground hover:bg-secondary')
@@ -88,29 +104,24 @@ export default function FocusBoard({ initialBlocks, availableNotes }: { initialB
               })}
             </div>
 
-            <Button variant="outline" onClick={() => window.dispatchEvent(new Event('open-review-modal'))} className="rounded-full shadow-sm transition-all hidden sm:flex border-orange-500/50 text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:hover:bg-orange-950/30">
-              <Flame size={16} className="mr-2" /> Score
-            </Button>
-            <Button onClick={handleCreate} className="rounded-full shadow-lg transition-all hidden sm:flex">
-              <Plus size={16} className="mr-2" /> New Block
-            </Button>
-            
-            <Button variant="outline" onClick={() => window.dispatchEvent(new Event('open-review-modal'))} size="icon" className="rounded-full shadow-sm transition-all sm:hidden border-orange-500/50 text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:hover:bg-orange-950/30">
-              <Flame size={16} />
-            </Button>
-            <Button onClick={handleCreate} size="icon" className="rounded-full shadow-lg transition-all sm:hidden">
-              <Plus size={16} />
-            </Button>
+            <div className="hidden lg:flex items-center gap-3">
+              <Button variant="outline" onClick={() => window.dispatchEvent(new Event('open-review-modal'))} className="rounded-full shadow-sm transition-all border-orange-500/50 text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:hover:bg-orange-950/30">
+                <Flame size={16} className="mr-2" /> Score
+              </Button>
+              <Button onClick={handleCreate} className="rounded-full shadow-lg transition-all">
+                <Plus size={16} className="mr-2" /> New Block
+              </Button>
+            </div>
           </div>
 
         </div>
       </SectionHeaderWrapper>
 
       {/* Main Timeline Area */}
-      <div className="flex-1 w-full mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
+      <div className="flex-1 w-full mt-4 sm:mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 relative z-10">
         
         {/* Timeline Column */}
-        <div className="lg:col-span-8 pb-20 px-2">
+        <div className="lg:col-span-8 pb-10 lg:pb-20 px-0 sm:px-2">
           <AnimatePresence mode="wait">
             <motion.div
               key={selectedDay}

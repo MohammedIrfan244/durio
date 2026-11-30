@@ -10,16 +10,16 @@ interface TimelineGridProps {
 
 export default function TimelineGrid({ blocks, onEdit }: TimelineGridProps) {
   return (
-    <div className="relative pt-4 pl-2">
+    <div className="relative pt-4 pl-1 sm:pl-2">
       {/* Animated Vertical Timeline Line */}
       <motion.div 
         initial={{ height: 0 }}
         animate={{ height: "100%" }}
         transition={{ duration: 1, ease: "easeInOut" }}
-        className="absolute left-[36px] top-8 bottom-0 w-[2px] bg-gradient-to-b from-primary via-primary/50 to-transparent rounded-full z-0 origin-top" 
+        className="absolute left-[27px] sm:left-[39px] top-8 bottom-0 w-[2px] bg-gradient-to-b from-primary via-primary/50 to-transparent rounded-full z-0 origin-top" 
       />
       
-      <div className="space-y-6 relative z-10">
+      <div className="space-y-3.5 sm:space-y-6 relative z-10">
         {blocks.map((block, index) => (
           <motion.div
             key={block.id}

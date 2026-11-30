@@ -324,6 +324,159 @@ export async function checkAndNotifyMenstrualReminders(targetUserId?: string): P
   }
 }
 
+/** Checks and delivers push notifications for active focus routines and daily review */
+export async function checkAndNotifyFocusRoutines(targetUserId?: string): Promise<void> {
+  try {
+    let userId = targetUserId;
+    let userTimezone: string | null = null;
+
+    if (!userId) {
+      const user = await getUser();
+      if (!user || "error" in user) return;
+      userId = user.id as string;
+      userTimezone = user.timezone || null;
+    } else {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { timezone: true },
+      });
+      userTimezone = dbUser?.timezone || null;
+    }
+
+    const timezone = userTimezone || "UTC";
+    const now = new Date();
+
+    const dayFormatter = new Intl.DateTimeFormat("en-US", { timeZone: timezone, weekday: "short" });
+    const dayMap: Record<string, number> = {
+      Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6,
+    };
+    const dayStr = dayFormatter.format(now);
+    const currentDayOfWeek = dayMap[dayStr] ?? now.getDay();
+
+    const timeFormatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    const currentLocalTime = timeFormatter.format(now);
+    const [currH, currM] = currentLocalTime.split(":").map(Number);
+    const currentTotalMinutes = currH * 60 + currM;
+
+    const todayKey = getUserDateKey(now, timezone);
+    const startOfToday = userDateFromKey(todayKey, timezone);
+
+    const routineBlocks = await prisma.routineBlock.findMany({
+      where: {
+        userId,
+        isActive: true,
+        daysOfWeek: { has: currentDayOfWeek },
+      },
+    });
+
+    let fcmTokens: string[] = [];
+    const { adminMessaging } = await import("@/lib/server/firebase-admin");
+    if (adminMessaging) {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { fcmTokens: true },
+      });
+      fcmTokens = dbUser?.fcmTokens ?? [];
+    }
+
+    const sendPush = async (title: string, body: string, url: string = "/focus") => {
+      if (adminMessaging && fcmTokens.length > 0) {
+        try {
+          await adminMessaging.sendEachForMulticast({
+            tokens: fcmTokens,
+            notification: { title, body },
+            data: { url },
+            android: {
+              priority: "high",
+              notification: {
+                sound: "default",
+                channelId: "default",
+              },
+            },
+          });
+        } catch (err) {
+          console.error("FCM Push Error (focus routine):", err);
+        }
+      }
+    };
+
+    // 1. Check each routine block schedule
+    for (const block of routineBlocks) {
+      const [bHour, bMin] = block.startTime.split(":").map(Number);
+      const blockTotalMinutes = bHour * 60 + bMin;
+
+      // Trigger if current time is within schedule window (5 min before to 45 min after start)
+      const diff = currentTotalMinutes - blockTotalMinutes;
+      if (diff >= -5 && diff <= 45) {
+        const marker = `[routine:${block.id}:${todayKey}]`;
+        const existing = await prisma.notification.findFirst({
+          where: {
+            userId,
+            message: { contains: marker },
+            createdAt: { gte: startOfToday },
+          },
+        });
+
+        if (!existing) {
+          const message = `Focus Routine: "${block.title}" (${block.startTime} - ${block.endTime}) is scheduled now. ${marker}`;
+          await prisma.notification.create({
+            data: {
+              userId,
+              message,
+              date: new Date(),
+            },
+          });
+          const cleanBody = `Time for your ${block.title} session (${block.startTime} - ${block.endTime}). Focus energy: ${block.energyLevel}.`;
+          await sendPush("Focus Routine Reminder", cleanBody, "/focus");
+        }
+      }
+    }
+
+    // 2. Check End of Day Review time
+    const userConfig = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { endOfDayReviewTime: true },
+    });
+    const reviewTime = userConfig?.endOfDayReviewTime || "21:00";
+    const [rHour, rMin] = reviewTime.split(":").map(Number);
+    const reviewTotalMinutes = rHour * 60 + rMin;
+
+    if (currentTotalMinutes >= reviewTotalMinutes) {
+      const reviewMarker = `[review:${todayKey}]`;
+      const existingReviewNotif = await prisma.notification.findFirst({
+        where: {
+          userId,
+          message: { contains: reviewMarker },
+          createdAt: { gte: startOfToday },
+        },
+      });
+
+      if (!existingReviewNotif) {
+        const message = `End of Day Review: Reflect on your focus sessions and claim your flow points. ${reviewMarker}`;
+        await prisma.notification.create({
+          data: {
+            userId,
+            message,
+            date: new Date(),
+          },
+        });
+        await sendPush(
+          "End of Day Review",
+          "Time for your End of Day Review! Reflect on your focus sessions and claim your flow points.",
+          "/focus"
+        );
+      }
+    }
+  } catch (error) {
+    console.error("Failed to check focus routine reminders:", error);
+  }
+}
+
 /**
  * Runs background checks for all registered users.
  * Used by cron endpoints or background workers.
@@ -337,6 +490,7 @@ export async function runGlobalNotificationChecks(): Promise<{ processedUsers: n
     for (const u of users) {
       await checkAndNotifyDueTasks(u.id);
       await checkAndNotifyMenstrualReminders(u.id);
+      await checkAndNotifyFocusRoutines(u.id);
     }
 
     return { processedUsers: users.length };

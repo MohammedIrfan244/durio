@@ -7,6 +7,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Download, Info, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { downloadAppApk } from "@/lib/client/download-apk";
+import { Capacitor } from "@capacitor/core";
+import { App } from "@capacitor/app";
 
 export const OPEN_APP_ALERT_EVENT = "open-durio-app-alert";
 
@@ -14,6 +16,19 @@ export function triggerAppAlertModal() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(OPEN_APP_ALERT_EVENT));
   }
+}
+
+function isVersionLower(current: string, target: string): boolean {
+  const c = current.replace(/^v/i, "").split(".").map((part) => parseInt(part, 10) || 0);
+  const t = target.replace(/^v/i, "").split(".").map((part) => parseInt(part, 10) || 0);
+  const len = Math.max(c.length, t.length);
+  for (let i = 0; i < len; i++) {
+    const cv = c[i] || 0;
+    const tv = t[i] || 0;
+    if (cv < tv) return true;
+    if (cv > tv) return false;
+  }
+  return false;
 }
 
 export default function InAppAlertModal() {
@@ -28,16 +43,23 @@ export default function InAppAlertModal() {
       if (isMounted && res.success && res.data) {
         setAlertData(res.data);
 
-        const isMobile =
-          window.innerWidth < 768 ||
-          (typeof window !== "undefined" &&
-            (window as unknown as { Capacitor?: { isNativePlatform: () => boolean } })
-              .Capacitor?.isNativePlatform?.());
+        const isNative = Capacitor.isNativePlatform();
+        const isMobile = window.innerWidth < 768 || isNative;
 
         const dismissedKey = `durio_alert_dismissed_${res.data.id}`;
         const isDismissed = sessionStorage.getItem(dismissedKey);
 
         if (isMobile && !isDismissed) {
+          if (isNative) {
+            try {
+              const info = await App.getInfo();
+              if (info?.version && !isVersionLower(info.version, res.data.version)) {
+                return;
+              }
+            } catch {
+              // Proceed if version check fails
+            }
+          }
           setIsOpen(true);
         }
       }
@@ -83,7 +105,7 @@ export default function InAppAlertModal() {
             initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 15 }}
-            className="relative w-full max-w-sm rounded-2xl bg-card border border-border p-6 shadow-2xl flex flex-col z-10 space-y-4"
+            className="relative w-full max-w-sm max-h-[88vh] rounded-2xl bg-card border border-border p-5 sm:p-6 shadow-2xl flex flex-col z-10 space-y-4 overflow-y-auto"
           >
             <button
               onClick={handleClose}
