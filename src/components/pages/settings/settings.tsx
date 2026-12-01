@@ -211,7 +211,7 @@ export default function Settings() {
               <div className="flex items-center gap-2">
                 <span className="text-base font-semibold">Durio Mobile</span>
                 <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-mono font-medium">
-                  v{appAlert?.version || "1.2"}
+                  v{appAlert?.version || "1.2.1"}
                 </span>
                 {installedVersion && (
                   <span className="text-[11px] text-muted-foreground font-mono">

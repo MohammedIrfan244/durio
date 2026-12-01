@@ -11,9 +11,10 @@ export function downloadAppApk(pathOrUrl?: string) {
   const isAndroid = /android/i.test(navigator.userAgent);
 
   if (isAndroid) {
-    const cleanUrl = fullUrl.replace(/^https?:\/\//, "");
-    const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;action=android.intent.action.VIEW;end;`;
-    window.location.href = intentUrl;
+    const opened = window.open(fullUrl, "_system");
+    if (!opened) {
+      window.location.href = fullUrl;
+    }
     return;
   }
 
