@@ -22,6 +22,10 @@ const config: CapacitorConfig = {
       resize: "body",
       resizeOnFullScreen: true,
     },
+    LocalNotifications: {
+      smallIcon: "ic_stat_durio",
+      iconColor: "#FF6B00",
+    },
   },
 };
 
