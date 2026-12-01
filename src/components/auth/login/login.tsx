@@ -60,8 +60,17 @@ export default function Login() {
       }
     } catch (error) {
       console.error("Native Google Sign-In Error:", error);
-      toast.error("Google login failed or was cancelled.");
-      setIsLoading(false);
+      const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+      const isUserCancelled = message.includes("cancel") || message.includes("dismiss");
+
+      if (isUserCancelled) {
+        toast.error("Google login was cancelled.");
+        setIsLoading(false);
+        return;
+      }
+
+      // Fall back to standard web OAuth if native Google Play Services fails
+      await signIn("google");
     }
   };
 
