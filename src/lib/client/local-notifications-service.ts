@@ -93,7 +93,6 @@ export async function syncRoutineLocalNotifications(
               hour: h,
               minute: m,
             },
-            every: "week" as const,
             allowWhileIdle: true,
           },
           extra: {
@@ -116,7 +115,6 @@ export async function syncRoutineLocalNotifications(
             hour: rh,
             minute: rm,
           },
-          every: "day" as const,
           allowWhileIdle: true,
         },
         extra: {
